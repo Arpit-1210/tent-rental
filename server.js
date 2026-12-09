@@ -20,6 +20,9 @@ const DBURL = process.env.DATABASE_URL || '';
 // Supabase and external Render URLs need SSL; Render's internal URL (host like dpg-xxxx-a) does not
 const useSSL = process.env.PGSSL === 'require' || /supabase\.(co|com)|\.render\.com/.test(DBURL);
 const pool = new Pool({ connectionString: DBURL, ssl: useSSL ? { rejectUnauthorized: false } : false, max: 5 });
+// Keep this app's tables in their own schema so it can share a database with other projects
+const SCHEMA = (process.env.DB_SCHEMA || 'public').replace(/[^a-z0-9_]/gi, '') || 'public';
+pool.on('connect', c => { c.query(`SET search_path TO "${SCHEMA}"`).catch(e => console.error('search_path', e.message)); });
 
 const app = express();
 app.set('trust proxy', 1);
@@ -272,6 +275,7 @@ const SAMPLE = [
   ['Pedestal fan', 'Cooling', 30, 150], ['Cooler (jumbo)', 'Cooling', 15, 400], ['Gadda + chadar set', 'Bedding', 100, 30],
 ];
 async function init() {
+  if (SCHEMA !== 'public') await pool.query(`CREATE SCHEMA IF NOT EXISTS "${SCHEMA}"`);
   await pool.query(fs.readFileSync(path.join(__dirname, 'db', 'schema.sql'), 'utf8'));
   const fresh = (await pool.query('INSERT INTO settings (id) VALUES (1) ON CONFLICT DO NOTHING')).rowCount === 1;
   for (const [role, u, p] of [['owner', 'owner', 'owner123'], ['staff', 'staff', 'staff123']])

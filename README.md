@@ -31,6 +31,7 @@ On first start the server creates the tables (`db/schema.sql`), the two logins a
 | `NODE_ENV` | `production` on the server (secure cookies) |
 | `APP_TZ` | Time zone for "today" (default `Asia/Kolkata`) |
 | `PGSSL` | Set to `require` to force SSL to the database |
+| `DB_SCHEMA` | Schema for the app's tables (default `public`; use e.g. `tent` to share a database with other projects) |
 
 ## Deploy (Render + Supabase)
 - **Database:** a Supabase project. Use its **Session pooler** connection string (Connect → Session pooler); Render can't reach Supabase's direct IPv6 address.
