@@ -17,9 +17,9 @@ const PROD = process.env.NODE_ENV === 'production';
 if (PROD && !process.env.JWT_SECRET) console.warn('WARNING: JWT_SECRET is not set');
 
 const DBURL = process.env.DATABASE_URL || '';
-// Render's internal URL (host like dpg-xxxx-a) needs no SSL; external URLs (*.render.com) do
-const useSSL = process.env.PGSSL === 'require' || /\.render\.com/.test(DBURL);
-const pool = new Pool({ connectionString: DBURL, ssl: useSSL ? { rejectUnauthorized: false } : false });
+// Supabase and external Render URLs need SSL; Render's internal URL (host like dpg-xxxx-a) does not
+const useSSL = process.env.PGSSL === 'require' || /supabase\.(co|com)|\.render\.com/.test(DBURL);
+const pool = new Pool({ connectionString: DBURL, ssl: useSSL ? { rejectUnauthorized: false } : false, max: 5 });
 
 const app = express();
 app.set('trust proxy', 1);

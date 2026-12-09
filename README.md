@@ -32,8 +32,11 @@ On first start the server creates the tables (`db/schema.sql`), the two logins a
 | `APP_TZ` | Time zone for "today" (default `Asia/Kolkata`) |
 | `PGSSL` | Set to `require` to force SSL to the database |
 
-## Deploy on Render
-`render.yaml` is a Blueprint for a web service plus a free PostgreSQL database.
+## Deploy (Render + Supabase)
+- **Database:** a Supabase project. Use its **Session pooler** connection string (Connect → Session pooler); Render can't reach Supabase's direct IPv6 address.
+- **App:** a Render web service from this repo. Build `npm ci`, start `npm start`, and set `DATABASE_URL`, `JWT_SECRET` and `NODE_ENV=production`.
+
+`render.yaml` is also included if you'd rather keep the database on Render.
 
 ## Database tables
 `users`, `settings`, `items`, `bills`, `bill_lines`. See `db/schema.sql`.
